@@ -1,0 +1,61 @@
+[package]
+name = "tautology"
+version = "0.0.1"
+edition = "2024"
+# Let chains (1.88). The MSRV job checks it; raised only in a minor release.
+rust-version = "1.88"
+authors = ["Benjamin Lucier <benjaminlucier@gmail.com>"]
+description = "The tautology.dev CLI."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/BenjaminLucier/tautology"
+homepage = "https://tautology.dev"
+keywords = ["cli", "standards", "verification", "tautology"]
+categories = ["command-line-utilities"]
+include = [
+    "/src",
+    "/CHANGELOG.md",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+    "/README.md",
+]
+
+# `cargo binstall tautology` downloads the binaries the release workflow attaches to each GitHub
+# Release instead of compiling.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }{ archive-suffix }"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[package.metadata.binstall.overrides.aarch64-pc-windows-msvc]
+pkg-fmt = "zip"
+
+[dependencies]
+anstream = "1.0.0"
+anstyle = "1.0.14"
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+
+# The prebuilt binaries in GitHub Releases. Slower to build than `release`, so `cargo install`
+# keeps the default profile.
+[profile.dist]
+inherits = "release"
+lto = true
+codegen-units = 1
+strip = true
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+# Flags nearly every getter and constructor; `#[must_use]` goes where dropping the value is a real
+# bug, by judgment, not by count.
+must_use_candidate = "allow"
+# Applications only: the binary's errors are its messages and tests, not `# Errors` sections.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
